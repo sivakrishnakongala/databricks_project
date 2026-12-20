@@ -1,0 +1,10 @@
+bundle:
+  name: databricks_project
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    default: true
+    mode: development
