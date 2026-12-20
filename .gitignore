@@ -1,0 +1,4 @@
+# .dbjob.json exports are not supported in Git folders.
+# The job is version-controlled as a Declarative Automation Bundle
+# (databricks.yml + resources/) instead.
+jobs_and_pipelines/

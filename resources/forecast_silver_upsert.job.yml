@@ -1,0 +1,24 @@
+resources:
+  jobs:
+    forecast_silver_upsert:
+      name: Forecast_silver_upsert
+      schedule:
+        quartz_cron_expression: "0 45 15 * * ?"
+        timezone_id: Asia/Calcutta
+        pause_status: PAUSED
+      max_concurrent_runs: 1
+      performance_target: PERFORMANCE_OPTIMIZED
+      parameters:
+        - name: catalog
+          default: click_dev
+      environments:
+        - environment_key: Default
+          spec:
+            environment_version: "6"
+      tasks:
+        - task_key: run_notebook
+          environment_key: Default
+          notebook_task:
+            notebook_path: ../notebooks/Forecast_silver_upsert_workflow.ipynb
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
