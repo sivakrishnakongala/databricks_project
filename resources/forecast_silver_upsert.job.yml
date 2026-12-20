@@ -10,7 +10,7 @@ resources:
       performance_target: PERFORMANCE_OPTIMIZED
       parameters:
         - name: catalog
-          default: click_dev
+          default: ${var.catalog}
       environments:
         - environment_key: Default
           spec:

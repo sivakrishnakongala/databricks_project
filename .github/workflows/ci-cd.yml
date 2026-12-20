@@ -1,0 +1,48 @@
+name: CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+env:
+  DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+  DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+jobs:
+  # PR check: validate the bundle against uat and prod targets
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Validate bundle (uat)
+        run: databricks bundle validate --target uat
+      - name: Validate bundle (prod)
+        run: databricks bundle validate --target prod
+
+  # Merge to main: deploy to UAT automatically
+  deploy-uat:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: uat
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Deploy to UAT
+        run: databricks bundle deploy --target uat --auto-approve
+
+  # UAT deployed: promote to prod only after manual approval
+  # (requires the 'prod' environment protection rule with required reviewers)
+  deploy-prod:
+    if: github.event_name == 'push'
+    needs: deploy-uat
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Deploy to prod
+        run: databricks bundle deploy --target prod --auto-approve
