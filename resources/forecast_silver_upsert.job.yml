@@ -22,3 +22,14 @@ resources:
             notebook_path: ../notebooks/Forecast_silver_upsert_workflow.ipynb
             base_parameters:
               catalog: "{{job.parameters.catalog}}"
+        - task_key: salesforce_bulk_api_loader
+          depends_on:
+            - task_key: run_notebook
+          environment_key: Default
+          notebook_task:
+            notebook_path: ../notebooks/Salesforce_bulk_api_loader.ipynb
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              sf_object: Weather__c
+              operation: upsert
+              external_id_field: city_key__c
